@@ -6,7 +6,7 @@
 - [3、订单接口](#orderapi)
   - [3.1、生成订单](#create)
 
-# <a id="qianyan" style="color:#000">1、前言</a>
+# <a id="qianyan">1、前言</a>
 
 您的secret_key是：5edfa00e17B74313a6E85Eb55Ce61Ead
 您的merchant_id是：868404
