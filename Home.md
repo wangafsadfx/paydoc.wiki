@@ -5,15 +5,21 @@
     - [2.3、加密方式](#md5way)
 - [3、订单接口](#orderapi)
   - [3.1、生成订单](#create)
+  - [3.2、支付成功异步回调](#oknir)
+  - [3.3、支付成功跳转商户站点](#returnurl)
+  - [3.4、订单查询](#getorder)
 
-# <a id="qianyan">1、前言</a>
+# <a id="qianyan" >1、前言</a>
 
-您的secret_key是：5edfa00e17B74313a6E85Eb55Ce61Ead
-您的merchant_id是：868404
-# <a id="apihttp" style="color:#000">2、接口协议</a>
+在商户后代**秘钥管理**设置接入网站信息
 
-## <a id="url" style="color:#000">2.1、服务器地址</a>
-## <a id="http" style="color:#000">2.2、通信协议与约定</a>
+您的pub是：`$2y$10$0aATCLTT2Jfo0soGMH99G.yicDTYjUXm80.Nr7EBDFXE0s0xF12hy`
+您的secretkey是：`$2y$10$csaQSCeZTW2yUUq8uvFaVeTL7VdNrjnrc0ZKM5h87J9bg4ntPJSm6`
+
+# <a id="apihttp" >2、接口协议</a>
+
+## <a id="url" >2.1、服务器地址</a>
+## <a id="http">2.2、通信协议与约定</a>
 - 使用 http协议，数据提交统一为 post 提交，中文字符及换行用Unicode(UTF-8)编码。
 - 请求数据的格式可为以下两种：
   - oapplication/x-www-form-urlencoded，例如：name=zhangSan&sex=1
@@ -21,19 +27,19 @@
 - 返回数据格式均为application/json
 - 所有关于金额的部分是以元为单位。
 
-## <a id="orderapi" style="color:#000">2.3、加密方式</a>
+## <a id="orderapi">2.3、加密方式</a>
 
-签名使用32位[小写]md5，您的secret_key是：5edfa00e17B74313a6E85Eb55Ce61Ead，具体使用方法将会在**请求支付接口**和**异步通知接口**的示例中说明。
+签名使用32位[小写]md5，您的secretkey是：`$2y$10$csaQSCeZTW2yUUq8uvFaVeTL7VdNrjnrc0ZKM5h87J9bg4ntPJSm6`，具体使用方法将会在**请求支付接口**和**异步通知接口**的示例中说明。
 
-# <a id="orderapi" style="color:#000">3、订单接口</a>
+# <a id="orderapi">3、订单接口</a>
 
-## <a id="create" style="color:#000"> 3.1、生成订单接口</a>
+## <a id="create"> 3.1、生成订单接口</a>
 **简要描述：** 
 
 - 订单创建接口
 
 **请求URL：** 
-- ` http://xx.com//addons/pay/api/create `
+- ` http://xx.com/addons/pay/api/create `
   
 **请求方式：**
 - POST 
@@ -47,23 +53,20 @@
 |goodsName     |否  |string |商品名称|
 |paytype|否|string|支付类型。支付宝、微信等，默认值支付宝|
 |notifyURL|否|string|支付成功后系统会对该地址发起回调，通知支付成功的消息|
-|returnURL|否|string|成功成功后系统会跳转页面到该地址|
-|pub|是|tring|公钥|
+|returnURL|否|string|成功后系统会跳转页面到该地址|
+|pub|是|string|公钥|
 |sign|是|string|签名|
 
  **返回示例:**
 
 ```json
   {
-    "error_code": 0,
-    "data": {
-      "uid": "1",
-      "username": "12154545",
-      "name": "吴系挂",
-      "groupid": 2 ,
-      "reg_time": "1436864169",
-      "last_login_time": "0",
-    }
+    "order_id":83,
+    "out_order_id":"2018123016574814502",
+    "price":"1.00",
+    "realprice":"1.00",
+    "type":"alipay",
+    "img":"data:image\/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAAEsCAIAAAD...."
   }
 ```
 
@@ -71,7 +74,11 @@
 
 |参数名|类型|说明|
 |:-----  |:-----|-----                           |
-|groupid |int   |用户组id，1：超级管理员；2：普通用户  |
+|order_id |string|系统订单号(支付平台产生的订单号)|
+|out_order_id|string|商户订单号(提交的订单号)|
+|price|int|订单提交金额|
+|realprice|float|用户支付金额(用户必须支付同等金额否则不能自动回调)|
+|img|string|支付二维码图片(base64转码)|
 
  **备注** 
 
@@ -79,5 +86,102 @@
 - **sign:** 生成规则`md5(md5(money+merchantOrderId+paytype+notifyURL+returnURL)+secretKey)`
 
 
+## <a id="create"> 3.2、支付成功异步回调</a>
+
+**简要描述：** 
+
+- 用户支付成功，异步回调支付信息
+  
+**请求方式：**
+- POST 
+
+**参数：** 
+
+|参数名|类型|说明|
+|:---- |:----- |-----   |
+|orderNo|string |系统订单号|
+|merchantOrderNo|string | (商户)订单号 |
+|price   |int |订单金额|
+|realprice|float|用户支付金额|
+|money|float|商户收款金额(去掉手续)|
+|paytype|string|支付类型|
+|paytime|string|支付时间|
+|sign|string|签名|
+
+ **备注** 
+- **sign:** 生成规则`md5(md5(orderNo+merchantOrderNo+price+realprice+money+paytype+paytime)+secretKey)`
 
 
+## <a id="returnurl">3.3、支付成功跳转商户站点</a>
+
+**简要描述：** 
+- 用户支付成功，返回商户网站指定地址
+  
+**请求方式：**
+- GET
+
+**参数：** 
+
+|参数名|类型|说明|
+|:---- |:----- |-----   |
+|orderNo|string |系统订单号|
+|out_order_id|string | (商户)订单号 |
+|sign|string|签名|
+
+ **备注** 
+- **sign:** 生成规则`md5(md5(orderNo+out_order_id)+secretKey)`
+
+
+## <a id="getorder">3.4、订单查询<a>
+
+**请求URL：** 
+- ` http://xx.com/addons/pay/api/query `
+  
+**请求方式：**
+- POST 
+
+**参数：** 
+
+|参数名|必选|类型|说明|
+|:----    |:---|:----- |-----   |
+|out_order_id |是  |string |商户订单号|
+|sign|是|string|签名|
+
+
+ **返回示例:**
+
+```json
+ {
+  "code":1,
+  "msg":"查询成功",
+  "data":{
+    "order_id":84,
+    "out_order_id":"2018123017505236827",
+    "price":"11.00",
+    "realprice":"11.00",
+    "type":"alipay",
+    "scharge":"0.0880",
+    "money":"10.9120",
+    "paytime":1546163468,
+    "status":"settled"
+    },
+}
+```
+
+ **返回参数说明** 
+
+|参数名|类型|说明|
+|:-----  |:-----|-----                           |
+|order_id |string|系统订单号(支付平台产生的订单号)|
+|out_order_id|string|商户订单号(提交的订单号)|
+|price|int|订单提交金额|
+|realprice|float|用户支付金额(用户必须支付同等金额否则不能自动回调)|
+|type|string|支付方式(alipay:支付宝，wechat：微信)|
+|scharge|float|手续费|
+|money|float|商户收款金额(去掉手续费)|
+|paytime|string|用户付款时间|
+|status|string|状态(inprogress:进行中；expired:过期;paid: 已支付,未通知,unsettled:通知失败,settled:支付成功)|
+
+
+**备注** 
+- **sign:** 生成规则`md5(md5(out_order_id)+secretKey)`
