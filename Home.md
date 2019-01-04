@@ -13,9 +13,8 @@
 
 在商户后代**秘钥管理**设置接入网站信息
 
-您的pub是：`$2y$10$0aATCLTT2Jfo0soGMH99G.yicDTYjUXm80.Nr7EBDFXE0s0xF12hy`
-
-您的secretkey是：`$2y$10$csaQSCeZTW2yUUq8uvFaVeTL7VdNrjnrc0ZKM5h87J9bg4ntPJSm6`
+您的商户号(pub)是：`$2y$10$0aATCLTT2Jfo0soGMH99G.yicDTYjUXm80.Nr7EBDFXE0s0xF12hy`
+您的秘钥(secretkey)是：`$2y$10$csaQSCeZTW2yUUq8uvFaVeTL7VdNrjnrc0ZKM5h87J9bg4ntPJSm6`
 
 # <a id="apihttp" >2、接口协议</a>
 
@@ -55,7 +54,7 @@
 |paytype|否|string|支付类型。支付宝、微信等，默认值支付宝|
 |notifyURL|否|string|支付成功后系统会对该地址发起回调，通知支付成功的消息|
 |returnURL|否|string|成功后系统会跳转页面到该地址|
-|pub|是|string|公钥|
+|pub|是|string|商户号|
 |sign|是|string|签名|
 
  **返回示例:**
