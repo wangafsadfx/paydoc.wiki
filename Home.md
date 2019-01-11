@@ -11,14 +11,16 @@
 
 # <a id="qianyan" >1、前言</a>
 
-在商户后代**秘钥管理**设置接入网站信息
+在商户后台**秘钥管理**设置接入网站信息
 
-您的商户号(pub)是：`$2y$10$0aATCLTT2Jfo0soGMH99G.yicDTYjUXm80.Nr7EBDFXE0s0xF12hy`
+您的商户号(pub)是：`082e0a727f66a1d354a6f40db6a36f65`
 您的秘钥(secretkey)是：`$2y$10$csaQSCeZTW2yUUq8uvFaVeTL7VdNrjnrc0ZKM5h87J9bg4ntPJSm6`
 
 # <a id="apihttp" >2、接口协议</a>
 
 ## <a id="url" >2.1、服务器地址</a>
+  - IP:156.236.65.99
+  - 接口地址:pay.sfapay.com
 ## <a id="http">2.2、通信协议与约定</a>
 - 使用 http协议，数据提交统一为 post 提交，中文字符及换行用Unicode(UTF-8)编码。
 - 请求数据的格式可为以下两种：
@@ -39,7 +41,7 @@
 - 订单创建接口
 
 **请求URL：** 
-- ` http://xx.com/addons/pay/api/create `
+- ` http://pay.sfapay.com/addons/pay/api/create `
   
 **请求方式：**
 - POST 
@@ -84,6 +86,13 @@
 
 - **format:** 如果是`from`模式充值用户在支付系统页面支付，支付成功后返回接入平台。
 - **sign:** 生成规则`md5(md5(money+merchantOrderId+paytype+notifyURL+returnURL)+secretKey)`
+  
+**<span style="color:red">注意</span>**
+
+- <span style="color:red">md5生成小写字母</span>
+- <span style="color:red">`realprice`此金额是用户支付的真实金额，和订单金额可能不相同，入款(加分)此金额为准</span>
+- <span style="color:red">`notifyURL`:异步支付地址如果错误或者不填写则不能自动到账</span>
+- <span style="color:red">`returnURL`:用户支付完成跳转此地址。为空则不跳转(停留支付页面)</span>
 
 
 ## <a id="create"> 3.2、支付成功异步回调</a>
@@ -111,6 +120,11 @@
  **备注** 
 - **sign:** 生成规则`md5(md5(orderNo+merchantOrderNo+price+realprice+money+paytype+paytime)+secretKey)`
 
+**<span style="color:red">注意</span>**
+- <span style="color:red">md5生成小写字母</span>
+- <span style="color:red">`realprice`此金额是用户支付的真实金额，和订单金额可能不相同，入款(加分)此金额为准</span>
+- <span style="color:red">验证已完成订单切勿重复加分(同一订单可能回调多次)。</span>
+
 
 ## <a id="returnurl">3.3、支付成功跳转商户站点</a>
 
@@ -135,7 +149,7 @@
 ## <a id="getorder">3.4、订单查询<a>
 
 **请求URL：** 
-- ` http://xx.com/addons/pay/api/query `
+- ` http://pay.sfapay.com/addons/pay/api/query `
   
 **请求方式：**
 - POST 
